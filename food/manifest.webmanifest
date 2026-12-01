@@ -1,0 +1,15 @@
+{
+  "name": "鲸鱼饭记",
+  "short_name": "饭记",
+  "description": "手机上的离线饮食记录本，走完山一键导出给 DSH 的鲸鱼娘",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071626",
+  "theme_color": "#0b1e33",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "../icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

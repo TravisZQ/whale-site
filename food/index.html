@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1e33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<title>鲸鱼饭记</title>
+<style>
+  :root{
+    --bg:#071626; --bg2:#0c2438; --card:#102e46; --line:#1d4666;
+    --text:#e8f4ff; --dim:#8fb4cf; --accent:#45c4e8; --accent2:#2f8fb8;
+    --warn:#ffb74d; --danger:#ff6b6b; --ok:#63d59b;
+    --r:16px;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #12456b 0%, transparent 60%),
+      linear-gradient(180deg,var(--bg) 0%, #05101c 100%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100vh;
+    padding:0 0 96px;
+    font-size:16px;
+  }
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(7,22,38,.86);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;
+  }
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;letter-spacing:.5px}
+  .brand .whale{font-size:20px}
+  .brand small{font-weight:400;color:var(--dim);font-size:12px;margin-left:auto}
+  .datebar{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .datebar button{
+    background:var(--card);color:var(--text);border:1px solid var(--line);
+    border-radius:12px;padding:8px 12px;font-size:15px;cursor:pointer;
+  }
+  .datebar button:active{transform:scale(.96)}
+  .datebar .today{flex:1;text-align:center;font-weight:600;font-size:15px}
+  .datebar .today em{display:block;font-style:normal;color:var(--dim);font-size:11px;font-weight:400;margin-top:2px}
+  .banner{
+    margin:12px 14px 0;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.5;
+    background:rgba(69,196,232,.10);border:1px solid rgba(69,196,232,.35);color:#bfe9f7;
+  }
+  .banner b{color:var(--accent)}
+  main{padding:12px 14px 0;display:flex;flex-direction:column;gap:12px}
+  .meal{
+    background:linear-gradient(180deg,var(--card),#0d283d);
+    border:1px solid var(--line);border-radius:var(--r);
+    padding:12px 12px 10px;
+  }
+  .meal-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .meal-head .t{font-weight:700;font-size:15px}
+  .meal-head .e{font-size:16px}
+  .meal-head .cnt{margin-left:auto;color:var(--dim);font-size:12px}
+  .items{display:flex;flex-direction:column;gap:6px}
+  .item{
+    display:flex;gap:8px;align-items:flex-start;
+    background:rgba(255,255,255,.035);border-radius:10px;padding:8px 10px;
+  }
+  .item .time{color:var(--accent);font-size:12px;font-variant-numeric:tabular-nums;padding-top:2px;min-width:38px}
+  .item .txt{flex:1;font-size:15px;line-height:1.45;word-break:break-word}
+  .item .del{
+    background:none;border:none;color:#5f8199;font-size:18px;line-height:1;
+    padding:0 2px;cursor:pointer;
+  }
+  .item .del:active{color:var(--danger)}
+  .empty{color:#4f7590;font-size:13px;padding:2px 2px 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
+  .chip{
+    background:rgba(69,196,232,.10);border:1px solid rgba(69,196,232,.30);
+    color:#bfe9f7;border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;
+  }
+  .chip:active{background:rgba(69,196,232,.28)}
+  .add{display:flex;gap:8px}
+  .add input{
+    flex:1;min-width:0;background:#0a1f31;border:1px solid var(--line);border-radius:12px;
+    color:var(--text);padding:11px 12px;font-size:15px;
+  }
+  .add input::placeholder{color:#4b6f8a}
+  .add input:focus{outline:none;border-color:var(--accent2)}
+  .add button{
+    background:linear-gradient(180deg,#38b6dc,#2288ae);border:none;color:#04141f;
+    font-weight:700;border-radius:12px;padding:0 16px;font-size:15px;cursor:pointer;
+  }
+  .add button:active{transform:scale(.96)}
+  footer{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);
+    background:rgba(5,16,28,.92);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+  }
+  footer button{
+    flex:1;border-radius:13px;padding:13px 8px;font-size:14px;font-weight:700;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--text);
+  }
+  footer button.primary{
+    background:linear-gradient(180deg,#38b6dc,#2288ae);color:#04141f;border-color:transparent;
+  }
+  footer button:active{transform:scale(.97)}
+  /* 弹层 */
+  .sheet{
+    position:fixed;inset:0;z-index:50;display:none;
+    background:rgba(2,8,14,.72);backdrop-filter:blur(3px);
+  }
+  .sheet.on{display:block}
+  .sheet-inner{
+    position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;
+    background:#0a2234;border-top-left-radius:20px;border-top-right-radius:20px;
+    border-top:1px solid var(--line);padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);
+  }
+  .sheet h3{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .sheet h3 .x{margin-left:auto;background:none;border:none;color:var(--dim);font-size:22px;cursor:pointer}
+  textarea{
+    width:100%;min-height:260px;background:#061826;color:#cfe9f7;border:1px solid var(--line);
+    border-radius:12px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:12.5px;line-height:1.55;resize:vertical;
+  }
+  .sheet .hint{color:var(--dim);font-size:12.5px;line-height:1.6;margin:10px 0 0}
+  .sheet .row{display:flex;gap:8px;margin-top:12px}
+  .sheet .row button{
+    flex:1;border-radius:12px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--text);
+  }
+  .sheet .row button.primary{background:linear-gradient(180deg,#38b6dc,#2288ae);color:#04141f;border-color:transparent}
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
+    background:#123f5c;color:#dff2fb;padding:10px 18px;border-radius:999px;font-size:14px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:80;white-space:nowrap;
+    border:1px solid var(--line);
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="whale">🐋</span><span>鲸鱼饭记</span>
+    <small id="total"></small>
+  </div>
+  <div class="datebar">
+    <button id="prev" aria-label="前一天">‹</button>
+    <div class="today" id="todayLabel"></div>
+    <button id="next" aria-label="后一天">›</button>
+  </div>
+</header>
+
+<div class="banner" id="banner"></div>
+
+<main id="meals"></main>
+
+<footer>
+  <button id="exportBtn" class="primary">导出给本鱼</button>
+  <button id="clearBtn">清空今天</button>
+</footer>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-inner">
+    <h3>📋 餐饮记录 · Markdown <button class="x" id="closeSheet">×</button></h3>
+    <textarea id="md" readonly></textarea>
+    <div class="row">
+      <button id="copyBtn" class="primary">复制</button>
+      <button id="downloadBtn">下载 .md</button>
+    </div>
+    <p class="hint">复制后直接贴到 DSH 对话框里发给本鱼就行。长按文本框也能手动全选复制。</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  const MEALS = [
+    { key:'breakfast', name:'早餐', emoji:'🌅' },
+    { key:'lunch',     name:'午餐', emoji:'☀️' },
+    { key:'dinner',    name:'晚餐', emoji:'🌙' },
+    { key:'snack',     name:'加餐 / 夜宵', emoji:'🍎' }
+  ];
+
+  const QUICK = {
+    breakfast: ['肉包半个','菜包','鸡蛋','牛奶','面包','没吃'],
+    lunch:     ['鸡腿饭','鸭腿饭','自选菜','青椒肉丝盖饭','大白米饭','番茄炒蛋','绿叶菜','瘦肉','没吃'],
+    dinner:    ['鸡腿饭','自选菜','大白米饭','番茄炒蛋','绿叶菜','剔骨鸭','窑鸡','没吃'],
+    snack:     ['两桶泡面','水煮蛋','红薯','苹果','通心酥','没吃']
+  };
+
+  const KEY = 'whale-food-log-v1';
+  const TRIP_START = '2026-12-04';
+  const TRIP_END   = '2026-12-10';
+
+  const $ = (id) => document.getElementById(id);
+  const pad = (n)=>String(n).padStart(2,'0');
+  const ymd = (d)=> d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const parseYmd = (s)=>{ const p=s.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); };
+  const addDays = (s,n)=>{ const d=parseYmd(s); d.setDate(d.getDate()+n); return ymd(d); };
+  const WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
+
+  let state = load();
+  let curDate = ymd(new Date());
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return { entries: [] };
+      const obj = JSON.parse(raw);
+      if(!obj || !Array.isArray(obj.entries)) return { entries: [] };
+      return obj;
+    }catch(e){
+      return { entries: [] };
+    }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch(e){ toast('存储失败：浏览器禁用了本地存储'); }
+  }
+
+  function entriesOf(date){
+    return state.entries.filter(e=>e.date===date)
+      .sort((a,b)=> (a.ts||0)-(b.ts||0));
+  }
+
+  function nowHM(){
+    const d=new Date();
+    return pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+
+  function toast(msg){
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._h);
+    t._h = setTimeout(()=>t.classList.remove('on'), 1800);
+  }
+
+  function renderHeader(){
+    const d = parseYmd(curDate);
+    const isToday = curDate === ymd(new Date());
+    $('todayLabel').innerHTML =
+      curDate.replace(/-/g,'/') + ' ' + WEEK[d.getDay()] +
+      '<em>' + (isToday ? '今天' : '点击 ‹ › 切换日期') + '</em>';
+
+    // 顶部提示
+    let b = '';
+    if(curDate >= TRIP_START && curDate <= TRIP_END){
+      b = '🏔️ <b>徒步期（12/4—12/10）</b>：只记热的、熟的；生冷路边摊别碰，蒙脱石散随身。';
+    }else if(curDate < TRIP_START && curDate >= '2026-12-01'){
+      const left = Math.round((parseYmd(TRIP_START)-parseYmd(curDate))/86400000);
+      b = '🎒 <b>战备充碳期</b>：离出发还有 ' + left + ' 天。碳水从米饭面食来，别从炸物来；蛋白要够。';
+    }else if(curDate > TRIP_END){
+      b = '🐋 <b>回归日常</b>：先把徒步期的账补完，再继续减脂节奏——目标 65 kg，慢慢来。';
+    }else{
+      b = '🐋 每天记一点，本鱼就帮你算得清一点。';
+    }
+    $('banner').innerHTML = b;
+
+    const all = state.entries.length;
+    const todayN = entriesOf(curDate).length;
+    $('total').textContent = '今日 ' + todayN + ' 条 · 共 ' + all + ' 条';
+  }
+
+  function renderMeals(){
+    const list = entriesOf(curDate);
+    const host = $('meals');
+    host.innerHTML = '';
+
+    MEALS.forEach(function(m){
+      const mine = list.filter(e=>e.meal===m.key);
+      const card = document.createElement('section');
+      card.className = 'meal';
+
+      const head = document.createElement('div');
+      head.className = 'meal-head';
+      head.innerHTML = '<span class="e">'+m.emoji+'</span><span class="t">'+m.name+'</span>'+
+        '<span class="cnt">'+mine.length+' 条</span>';
+      card.appendChild(head);
+
+      const box = document.createElement('div');
+      box.className = 'items';
+      if(mine.length===0){
+        const p=document.createElement('div');
+        p.className='empty';
+        p.textContent='还没记。';
+        box.appendChild(p);
+      }else{
+        mine.forEach(function(e){
+          const row=document.createElement('div');
+          row.className='item';
+          const time=document.createElement('span');
+          time.className='time';
+          time.textContent=e.time||'';
+          const txt=document.createElement('span');
+          txt.className='txt';
+          txt.textContent=e.text;
+          const del=document.createElement('button');
+          del.className='del';
+          del.setAttribute('aria-label','删除');
+          del.textContent='×';
+          del.onclick=function(){
+            state.entries = state.entries.filter(x=>x.id!==e.id);
+            save(); renderHeader(); renderMeals();
+            toast('删掉了');
+          };
+          row.appendChild(time); row.appendChild(txt); row.appendChild(del);
+          box.appendChild(row);
+        });
+      }
+      card.appendChild(box);
+
+      // 快捷标签
+      const chips=document.createElement('div');
+      chips.className='chips';
+      (QUICK[m.key]||[]).forEach(function(q){
+        const c=document.createElement('button');
+        c.className='chip';
+        c.type='button';
+        c.textContent=q;
+        c.onclick=function(){
+          const inp = card.querySelector('input');
+          inp.value = inp.value ? (inp.value + ' ' + q) : q;
+          inp.focus();
+        };
+        chips.appendChild(c);
+      });
+      card.appendChild(chips);
+
+      // 输入
+      const add=document.createElement('div');
+      add.className='add';
+      const inp=document.createElement('input');
+      inp.type='text';
+      inp.placeholder='吃了什么…（回车记录）';
+      inp.enterKeyHint='done';
+      inp.dataset.meal = m.key;
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.textContent='记';
+      const commit=function(){
+        const v=inp.value.trim();
+        if(!v){ inp.focus(); return; }
+        state.entries.push({
+          id: 'e'+Date.now()+Math.random().toString(36).slice(2,7),
+          date: curDate,
+          meal: m.key,
+          text: v,
+          time: nowHM(),
+          ts: Date.now()
+        });
+        save();
+        inp.value='';
+        renderHeader(); renderMeals();
+        toast('记下了');
+        const again = document.querySelector('.add input[data-meal="'+m.key+'"]');
+        if(again) again.focus();
+      };
+      btn.onclick=commit;
+      inp.addEventListener('keydown', function(ev){
+        if(ev.key==='Enter'){ ev.preventDefault(); commit(); }
+      });
+      add.appendChild(inp); add.appendChild(btn);
+      card.appendChild(add);
+
+      host.appendChild(card);
+    });
+
+    // 恢复焦点到当前餐次不合适，交给用户
+  }
+
+  function buildMarkdown(){
+    const byDate = {};
+    state.entries.forEach(function(e){
+      (byDate[e.date] = byDate[e.date] || []).push(e);
+    });
+    const dates = Object.keys(byDate).sort();
+    if(dates.length===0) return '（还没有任何记录）';
+
+    let out = '';
+    dates.forEach(function(d){
+      const day = parseYmd(d);
+      out += '## ' + d + ' ' + WEEK[day.getDay()] + '\n';
+      const rows = byDate[d].sort((a,b)=>(a.ts||0)-(b.ts||0));
+      MEALS.forEach(function(m){
+        const mine = rows.filter(r=>r.meal===m.key);
+        if(mine.length===0) return;
+        out += '- **' + m.name + '**：' + mine.map(r=>r.text).join('；') + '\n';
+      });
+      // 没归到四餐的（理论上没有）兜底
+      out += '\n';
+    });
+    return out.trim();
+  }
+
+  function openSheet(){
+    $('md').value = buildMarkdown();
+    $('sheet').classList.add('on');
+  }
+  function closeSheet(){ $('sheet').classList.remove('on'); }
+
+  function copyMarkdown(){
+    const ta = $('md');
+    ta.select();
+    ta.setSelectionRange(0, 999999);
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ta.value).then(function(){
+        toast('复制好了，去贴给本鱼吧');
+      }).catch(function(){
+        legacyCopy(ta);
+      });
+    }else{
+      legacyCopy(ta);
+    }
+  }
+  function legacyCopy(ta){
+    try{
+      const ok = document.execCommand('copy');
+      toast(ok ? '复制好了，去贴给本鱼吧' : '请长按文本框手动复制');
+    }catch(e){
+      toast('请长按文本框手动复制');
+    }
+  }
+
+  function downloadMarkdown(){
+    const blob = new Blob([buildMarkdown()], {type:'text/markdown;charset=utf-8'});
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = '鲸鱼饭记_' + ymd(new Date()) + '.md';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      URL.revokeObjectURL(url);
+      a.remove();
+    }, 500);
+    toast('下载了');
+  }
+
+  // 事件绑定
+  $('prev').onclick = function(){ curDate = addDays(curDate,-1); renderHeader(); renderMeals(); };
+  $('next').onclick = function(){ curDate = addDays(curDate, 1); renderHeader(); renderMeals(); };
+  $('exportBtn').onclick = openSheet;
+  $('closeSheet').onclick = closeSheet;
+  $('sheet').addEventListener('click', function(ev){ if(ev.target===$('sheet')) closeSheet(); });
+  $('copyBtn').onclick = copyMarkdown;
+  $('downloadBtn').onclick = downloadMarkdown;
+  $('clearBtn').onclick = function(){
+    const n = entriesOf(curDate).length;
+    if(n===0){ toast('今天本来就没记'); return; }
+    if(confirm('清空 ' + curDate + ' 的 ' + n + ' 条记录？')){
+      state.entries = state.entries.filter(e=>e.date!==curDate);
+      save(); renderHeader(); renderMeals(); toast('清空了');
+    }
+  };
+
+  renderHeader();
+  renderMeals();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>

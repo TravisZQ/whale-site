@@ -1,0 +1,15 @@
+{
+  "name": "鲸鱼打卡",
+  "short_name": "打卡",
+  "description": "背词打卡与四级倒计时，离线可用",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071626",
+  "theme_color": "#0b1e33",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "../icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
