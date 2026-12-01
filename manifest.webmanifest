@@ -1,0 +1,15 @@
+{
+  "name": "鲸鱼小站",
+  "short_name": "鲸鱼",
+  "description": "饭记 + 打卡，两个入口",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071626",
+  "theme_color": "#0b1e33",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
